@@ -1,0 +1,37 @@
+{
+  "name": "tetris-3d-game",
+  "version": "1.0.0",
+  "description": "A 3D Tetris game implemented in a 3D environment.",
+  "main": "src/main.ts",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --passWithNoTests",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "dependencies": {
+    "three": "^0.167.0",
+    "three-stdlib": "^2.36.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "@types/node": "^20.14.10",
+    "@types/three": "^0.180.0",
+    "eslint": "^7.32.0",
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.5.4",
+    "vite": "^5.3.4"
+  },
+  "keywords": [
+    "tetris",
+    "3d",
+    "game"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
