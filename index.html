@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3D Tetris</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        background-color: #000;
+        font-family: 'Arial', sans-serif;
+        color: #fff;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      #hud {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        z-index: 100;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 20px;
+        border-radius: 10px;
+        border: 2px solid #4cc0ff;
+        box-shadow: 0 0 20px rgba(76, 192, 255, 0.3);
+      }
+
+      .hud-panel {
+        margin-bottom: 15px;
+      }
+
+      .hud-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        min-width: 200px;
+      }
+
+      .hud-label {
+        font-weight: bold;
+        color: #4cc0ff;
+        text-transform: uppercase;
+        font-size: 14px;
+      }
+
+      .hud-value {
+        font-size: 20px;
+        font-weight: bold;
+        color: #fff;
+        text-shadow: 0 0 10px rgba(76, 192, 255, 0.5);
+      }
+
+      .controls-hint {
+        border-top: 1px solid rgba(76, 192, 255, 0.3);
+        padding-top: 15px;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #aaa;
+      }
+
+      .controls-hint p {
+        margin: 3px 0;
+      }
+
+      .controls-hint strong {
+        color: #4cc0ff;
+      }
+
+      /* Hold piece preview */
+      #hold-preview {
+        position: absolute;
+        top: 20px;
+        right: 280px;
+        z-index: 100;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 15px;
+        border-radius: 10px;
+        border: 2px solid #4cc0ff;
+        box-shadow: 0 0 20px rgba(76, 192, 255, 0.3);
+        text-align: center;
+      }
+
+      #hold-preview h3 {
+        color: #4cc0ff;
+        font-size: 14px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+
+      #hold-piece-name {
+        color: #fff;
+        font-size: 16px;
+        font-weight: bold;
+        min-width: 100px;
+        display: block;
+      }
+
+      /* Combo display */
+      #combo-display {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 150;
+        pointer-events: none;
+        font-size: 72px;
+        font-weight: bold;
+        color: #ff4cc0;
+        text-shadow: 0 0 30px rgba(255, 76, 192, 1), 0 0 60px rgba(255, 76, 192, 0.8);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      #combo-display.show {
+        opacity: 1;
+        animation: comboPopup 1s ease-out;
+      }
+
+      @keyframes comboPopup {
+        0% {
+          transform: translate(-50%, -50%) scale(0.5);
+          opacity: 0;
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.2);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+          opacity: 0;
+        }
+      }
+
+      #overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+        transition: opacity 0.3s ease;
+      }
+
+      #overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .overlay-content {
+        text-align: center;
+        background: rgba(26, 26, 46, 0.95);
+        padding: 40px 60px;
+        border-radius: 15px;
+        border: 3px solid #4cc0ff;
+        box-shadow: 0 0 30px rgba(76, 192, 255, 0.5);
+      }
+
+      #overlay-title {
+        font-size: 48px;
+        margin-bottom: 20px;
+        color: #4cc0ff;
+        text-shadow: 0 0 20px rgba(76, 192, 255, 0.8);
+      }
+
+      #overlay-message {
+        font-size: 18px;
+        margin-bottom: 30px;
+        color: #fff;
+      }
+
+      #restart-btn {
+        background: linear-gradient(135deg, #4cc0ff, #3a9bd8);
+        color: #fff;
+        border: none;
+        padding: 15px 40px;
+        font-size: 18px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(76, 192, 255, 0.3);
+      }
+
+      #restart-btn:hover {
+        background: linear-gradient(135deg, #5dd0ff, #4bb0e8);
+        box-shadow: 0 6px 20px rgba(76, 192, 255, 0.5);
+        transform: translateY(-2px);
+      }
+
+      #restart-btn:active {
+        transform: translateY(0);
+      }
+
+      /* Settings overlay */
+      .settings-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 300;
+        transition: opacity 0.3s ease;
+      }
+
+      .settings-overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .settings-content {
+        background: rgba(26, 26, 46, 0.95);
+        padding: 40px;
+        border-radius: 15px;
+        border: 3px solid #4cc0ff;
+        box-shadow: 0 0 30px rgba(76, 192, 255, 0.5);
+        min-width: 400px;
+      }
+
+      .settings-content h2 {
+        color: #4cc0ff;
+        text-shadow: 0 0 20px rgba(76, 192, 255, 0.8);
+        margin-bottom: 30px;
+        text-align: center;
+        font-size: 32px;
+      }
+
+      .setting-group {
+        margin-bottom: 25px;
+      }
+
+      .setting-group label {
+        display: block;
+        color: #4cc0ff;
+        font-weight: bold;
+        margin-bottom: 10px;
+        font-size: 14px;
+        text-transform: uppercase;
+      }
+
+      .setting-group input[type="range"] {
+        width: 70%;
+        margin-right: 10px;
+        vertical-align: middle;
+      }
+
+      .setting-group input[type="checkbox"] {
+        margin-right: 10px;
+        width: 20px;
+        height: 20px;
+        vertical-align: middle;
+        cursor: pointer;
+      }
+
+      .setting-group span {
+        display: inline-block;
+        min-width: 50px;
+        color: #fff;
+        font-weight: bold;
+      }
+
+      .settings-buttons {
+        margin-top: 30px;
+        text-align: center;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #4cc0ff, #3a9bd8);
+        color: #fff;
+        border: none;
+        padding: 12px 30px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(76, 192, 255, 0.3);
+      }
+
+      .btn-primary:hover {
+        background: linear-gradient(135deg, #5dd0ff, #4bb0e8);
+        box-shadow: 0 6px 20px rgba(76, 192, 255, 0.5);
+        transform: translateY(-2px);
+      }
+
+      /* Settings button */
+      #settings-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        z-index: 100;
+        background: rgba(0, 0, 0, 0.7);
+        border: 2px solid #4cc0ff;
+        color: #4cc0ff;
+        padding: 10px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 0 20px rgba(76, 192, 255, 0.3);
+      }
+
+      #settings-btn:hover {
+        background: rgba(76, 192, 255, 0.2);
+        box-shadow: 0 0 30px rgba(76, 192, 255, 0.5);
+        transform: scale(1.05);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gameCanvas"></canvas>
+    <button id="settings-btn">⚙️ Settings</button>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
