@@ -12,25 +12,14 @@ export class Controls {
 
     private handleKeyPress(event: KeyboardEvent): void {
         switch (event.key) {
-            case 'ArrowLeft':
+            // WASD for 4-directional movement (North, West, South, East)
+            case 'a':
+            case 'A':
                 this.game?.moveActiveLeft();
                 break;
-            case 'ArrowRight':
+            case 'd':
+            case 'D':
                 this.game?.moveActiveRight();
-                break;
-            case 'ArrowDown':
-                this.game?.softDrop();
-                break;
-            case 'ArrowUp':
-                this.game?.rotateActive('y');
-                break;
-            case 'q':
-            case 'Q':
-                this.game?.rotateActive('z', -1);
-                break;
-            case 'e':
-            case 'E':
-                this.game?.rotateActive('z', 1);
                 break;
             case 'w':
             case 'W':
@@ -40,17 +29,48 @@ export class Controls {
             case 'S':
                 this.game?.moveActiveBackward();
                 break;
+            // Arrow keys also work
+            case 'ArrowLeft':
+                this.game?.moveActiveLeft();
+                break;
+            case 'ArrowRight':
+                this.game?.moveActiveRight();
+                break;
+            case 'ArrowUp':
+                this.game?.moveActiveForward();
+                break;
+            case 'ArrowDown':
+                this.game?.moveActiveBackward();
+                break;
+            // Q/E for rotation
+            case 'q':
+            case 'Q':
+                this.game?.rotateActive('z', -1);
+                break;
+            case 'e':
+            case 'E':
+                this.game?.rotateActive('z', 1);
+                break;
+            // R for Y-axis rotation
+            case 'r':
+            case 'R':
+                event.preventDefault();
+                this.game?.rotateActive('y');
+                break;
             case ' ': // Spacebar hard drop
                 event.preventDefault();
                 this.game?.hardDrop();
+                break;
+            case 'Shift':
+                this.game?.softDrop();
                 break;
             case 'p':
             case 'P':
                 event.preventDefault();
                 this.togglePause();
                 break;
-            case 'r':
-            case 'R':
+            case 't':
+            case 'T':
                 event.preventDefault();
                 this.restart();
                 break;
