@@ -169,6 +169,14 @@ class Game {
         return moved;
     }
 
+    public moveActiveUp(): boolean {
+        const moved = this.tryMoveActive({ y: -1 });
+        if (moved && this.activePiece) {
+            this.emit({ type: 'move', piece: this.activePiece });
+        }
+        return moved;
+    }
+
     public softDrop(): void {
         if (this.state !== 'running') {
             return;

@@ -119,8 +119,9 @@ const runGame = () => {
     <div class="controls-hint">
       <p><strong>Controls:</strong></p>
       <p>WASD: Move (W: Forward, A: Left, S: Back, D: Right)</p>
-      <p>Q/E: Rotate Z | R: Rotate Y | Shift: Soft Drop</p>
-      <p>Space: Hard Drop | H: Hold | P: Pause | T: Restart</p>
+      <p>Ctrl: Up | Shift: Down | Space: Hard Drop</p>
+      <p>Q/E: Rotate Z | R: Rotate Y</p>
+      <p>H: Hold | P: Pause | T: Restart</p>
     </div>
   `;
   document.body.appendChild(hud);

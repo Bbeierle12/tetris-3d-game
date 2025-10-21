@@ -61,8 +61,12 @@ export class Controls {
                 event.preventDefault();
                 this.game?.hardDrop();
                 break;
-            case 'Shift':
+            case 'Shift': // Soft drop (down)
                 this.game?.softDrop();
+                break;
+            case 'Control': // Move up
+                event.preventDefault();
+                this.game?.moveActiveUp();
                 break;
             case 'p':
             case 'P':
